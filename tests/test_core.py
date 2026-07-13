@@ -81,3 +81,19 @@ def test_nks_first_string_skips_containers():
     r = preset_decode._nks(blob)
     assert r["preset_name"] == "Sensual Background"
     assert r["confidence"] == "heuristic"
+
+
+def test_nks_skips_kontakt_default_marker():
+    # "New (default)" is Kontakt's empty-instrument slot, not a preset.
+    parts = ["New (default)", "Native Instruments"]
+    blob = b"".join(s.encode("utf-16-le") + b"\x00\x00" for s in parts)
+    assert preset_decode._nks(blob) is None
+    # a version string alone is not a preset either
+    ver = "6.6.1.139".encode("utf-16-le") + b"\x00\x00"
+    assert preset_decode._nks(ver) is None
+
+
+def test_normalize_plugin_strips_arch_suffix():
+    assert preset_decode.normalize_plugin("Serum_x64") == "Serum"
+    assert preset_decode.normalize_plugin("Instascale x64") == "Instascale"
+    assert preset_decode.normalize_plugin("Kontakt 8") == "Kontakt 8"

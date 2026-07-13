@@ -33,8 +33,16 @@ import zlib
 
 STATE_TAGS = ("ProcessorState", "Buffer", "PluginState")
 
-# NI container/wrapper names that precede the real preset in NKS metadata.
-_CONTAINERS = {"Empty Multi", "Multis", "Kontakt", "Battery", "Reaktor", "Multi"}
+# NI container/wrapper/default names that appear in NKS metadata but are NOT a
+# loaded preset. Matched case-insensitively. "New (default)" is Kontakt's empty
+# instrument slot; treating it as a preset is a false positive.
+_CONTAINERS = {
+    "empty multi", "multis", "kontakt", "battery", "reaktor", "multi",
+    "new (default)", "new", "default", "(default)", "init", "-- init --",
+    "empty", "<empty>",
+    # vendor strings that sit in NKS metadata but are never a preset name
+    "native instruments", "native instruments gmbh", "xfer records",
+}
 
 # Known instrument products, for resolving what a Komplete Kontrol wrapper hosts
 # when the class-UID decode is unhelpful.
@@ -103,7 +111,8 @@ def _serum(blob):
 def _nks(blob):
     names = [s.strip() for s in _utf16_strings(blob)
              if re.search(r"[A-Za-z]{3}", s)]
-    names = [s for s in names if not s.startswith("\\") and s not in _CONTAINERS]
+    names = [s for s in names
+             if not s.startswith("\\") and s.lower() not in _CONTAINERS]
     if not names:
         return None
     return {"preset_name": names[0], "source": "nks_utf16", "confidence": "heuristic"}
@@ -170,6 +179,14 @@ def plugin_name(dev):
     return None
 
 
+def normalize_plugin(name):
+    """Canonicalize a display plugin name: drop the VST2 architecture suffix
+    ("Serum_x64" -> "Serum", "Instascale x64" -> "Instascale")."""
+    if not name:
+        return name
+    return re.sub(r"[ _]x64$", "", name).strip()
+
+
 def rack_name(dev):
     el = dev.find("./UserName")
     return el.get("Value") if el is not None and el.get("Value") else None
@@ -217,4 +234,5 @@ def decode_device(dev, rack_tags=()):
 
     if result:
         out.update(result)
+    out["resolved_plugin"] = normalize_plugin(out["resolved_plugin"])
     return out
