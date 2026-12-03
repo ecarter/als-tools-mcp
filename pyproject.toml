@@ -1,7 +1,7 @@
 [project]
 name = "als-tools-mcp"
 version = "0.1.0"
-description = "Offline MCP tools for reading, summarizing, diffing, and renaming tracks in Ableton Live Set (.als) files — no running Live required."
+description = "Offline MCP tools for reading, summarizing, diffing, and renaming tracks in Ableton Live Set (.als) files, no running Live required."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
