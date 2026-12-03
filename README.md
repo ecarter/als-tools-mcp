@@ -1,11 +1,11 @@
 # als-tools-mcp
 
-Offline MCP tools for **Ableton Live Set (`.als`) files** — read, summarize,
+Offline MCP tools for **Ableton Live Set (`.als`) files**: read, summarize,
 diff, and rename tracks **without opening Live**. Standard library + FastMCP.
 
 An `.als` is a gzipped XML document. Live's socket-based MCPs (and the Live
 Object Model) can drive a *running* Set but can't tell you the **preset** loaded
-in a plugin — that lives only in the saved file, in a different opaque format per
+in a plugin; that lives only in the saved file, in a different opaque format per
 vendor. `als-tools-mcp` reads it straight off disk.
 
 ## Tools
@@ -31,7 +31,7 @@ Preset names are recovered per vendor, with an honest confidence tier:
 | `rack_username` | Instrument Racks | high |
 | `nks_utf16` | Battery, Kontakt, Komplete-Kontrol-hosted (NKS metadata) | heuristic |
 | `massivex_zlib` | Massive X (zlib key/value tree) | heuristic |
-| _(none)_ | hand-built / unsaved patches | none — never fabricated |
+| _(none)_ | hand-built / unsaved patches | none (never fabricated) |
 
 Komplete Kontrol is resolved to what it actually hosts (e.g. `Kontakt 8`,
 `Serum 2`) via the embedded VST3 class UID.
