@@ -7,7 +7,7 @@ requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "E. T. Carter" }]
 keywords = ["ableton", "als", "live set", "mcp", "daw"]
-dependencies = ["mcp>=1.2.0"]
+dependencies = ["mcp>=1.2.0,<2"]
 
 [project.scripts]
 als-tools-mcp = "als_tools.server:main"
